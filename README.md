@@ -1,84 +1,142 @@
-# Nexo Turismo — Caso 2
+# Nexo Turismo · Caso 2
 
-## Ficha del proyecto
+Prototipo académico que ayuda a planear un itinerario con base en el destino, los intereses, el presupuesto y el tiempo disponible.
 
-- **Caso:** turismo y planificación de experiencias.
-- **Integrante:** Laura Sharis López Gómez. Trabajo individual.
-- **Objetivo:** ayudar a una persona a organizar un itinerario según destino, intereses, presupuesto, tiempo y punto de inicio.
-- **Tipo de solución:** prototipo académico informativo. No cobra, compra ni reserva; tampoco garantiza tarifas, horarios o disponibilidad.
-- **Repositorio de GitHub:** pendiente de publicar. Al crear el repositorio, reemplaza esta línea por su enlace y entrégalo en la plataforma.
+**Estudiante:** Laura Sharis López Gómez · Trabajo individual  
+**Repositorio:** [LauraLopezG/Nexo_turismo](https://github.com/LauraLopezG/Nexo_turismo)
 
-## ¿Qué hace?
+## ¿Qué hace la aplicación?
 
-La aplicación recibe las preferencias del viajero, revisa si falta información, consulta lugares y rutas, y propone un recorrido con fuentes y advertencias. También permite cargar una guía propia, preguntar por el itinerario en un chat y guardar el resultado después de confirmarlo.
+La persona diligencia un formulario y Nexo Turismo:
 
-La interfaz es React y el servicio que coordina los datos es FastAPI. En el backend participan dos agentes: uno revisa la solicitud y decide qué consultar; otro ordena los lugares que devolvió el mapa. SQLite guarda los casos, documentos, mensajes y acciones confirmadas.
+1. Revisa si la solicitud tiene los datos necesarios y pregunta si falta alguno.
+2. Recupera información relevante de las guías cargadas (RAG).
+3. Busca lugares asociados con el destino y los intereses.
+4. Ordena los lugares candidatos y, cuando es posible, calcula una ruta.
+5. Presenta fuentes, estimaciones e información pendiente de verificar.
+6. Permite conversar sobre el itinerario y guardarlo con confirmación.
 
-## Agentes, herramientas y fuentes
-
-- **Agente de preferencias:** valida los datos del viaje, pide aclaraciones y decide si necesita documentos, geocodificación, búsqueda de lugares o ruta.
-- **Agente curador:** ordena candidatos reales según intereses, tiempo y cercanía; el backend valida sus identificadores.
-- **Herramientas:** RAG para guías propias, Nominatim para lugares/coordenadas, OSRM para rutas y una acción confirmable para guardar en SQLite.
-- **Fuentes:** `documentos/conectividad.txt`, documentos PDF/TXT/CSV que cargue la persona, OpenStreetMap/Nominatim y OSRM. La disponibilidad externa requiere Internet.
-
-## Tecnologías y modelo
-
-- **Interfaz:** React 19, Vite y CSS.
-- **API y reglas:** Python, FastAPI, Pydantic y Uvicorn.
-- **Modelo de IA:** Gemini Flash mediante `google-genai`. Se eligió por su entrada de texto e imagen y sus respuestas estructuradas, con enfoque Flash en rapidez y eficiencia de costo. La clave, cuotas, disponibilidad, latencia y precio dependen de la cuenta y del servicio. Revisa el [catálogo oficial de modelos](https://ai.google.dev/gemini-api/docs/models) y los [precios vigentes](https://ai.google.dev/gemini-api/docs/pricing).
-- **Documentos propios/RAG:** guía local `documentos/conectividad.txt` y carga de PDF, TXT o CSV. Los fragmentos se buscan por coincidencia de palabras.
-- **Geografía:** OpenStreetMap Nominatim busca y ubica destinos y lugares; OSRM calcula una ruta de conducción. Ambos requieren Internet. Atribución: [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
-- **Persistencia:** SQLite, en un archivo local creado en `backend` al ejecutar la aplicación.
-
-Sin clave de Gemini se puede usar el modo DEMO, que aplica reglas locales; la interpretación con IA y el análisis de imágenes requieren clave válida. Los servicios de mapas siguen dependiendo de Internet.
+Es un prototipo informativo: no realiza reservas ni pagos. Los horarios, tarifas, disponibilidad, seguridad y tiempos de visita deben confirmarse con las entidades correspondientes.
 
 ## Arquitectura
 
 ```text
-Persona → Interfaz React → API FastAPI → Agente de preferencias
-                                      ├→ RAG de documentos propios
-                                      ├→ Nominatim: lugares y coordenadas
-                                      ├→ Agente curador: orden de visitas
-                                      ├→ OSRM: ruta y distancia
-                                      └→ SQLite: historial, chat y guardado confirmado
+Persona
+  ↓ completa preferencias
+Frontend React + Vite
+  ↓ solicita /api/plan
+Backend FastAPI
+  ├─ Agente de preferencias: valida y elige consultas
+  ├─ RAG: recupera fragmentos de guías propias
+  ├─ Nominatim / OpenStreetMap: ubica destino y lugares
+  ├─ Agente curador: ordena lugares candidatos
+  ├─ OSRM: estima una ruta de conducción
+  └─ SQLite: conserva casos, chat y guardados confirmados
+  ↓
+Itinerario con fuentes y advertencias
 ```
 
-La [explicación de la estructura y las siete fases del PDF](docs/EXPLICACION_ESTRUCTURA_Y_PDF.md) desarrolla este flujo paso a paso y define los términos técnicos en lenguaje sencillo.
+El frontend envía el formulario a la API mediante `frontend/src/services/api.js`. FastAPI recibe la solicitud en `backend/main.py` y coordina el flujo de agentes en `backend/agentes.py`. El backend valida la salida del curador para que las paradas correspondan con lugares obtenidos de la búsqueda.
 
-## Organización de carpetas
+## Tecnologías y componentes
+
+| Componente | Uso |
+|---|---|
+| React 19 y Vite | Formulario, navegación, resultados, chat e historial. |
+| Python y FastAPI | API, validaciones y coordinación del flujo. |
+| Gemini (opcional) | Interpretación de solicitudes y salida estructurada; puede analizar una imagen adjunta. |
+| RAG léxico | Recupera fragmentos por coincidencia de palabras de documentos PDF, TXT o CSV. No usa embeddings ni una base vectorial. |
+| OpenStreetMap Nominatim | Geocodificación y búsqueda de lugares. Requiere Internet. |
+| OSRM | Estimación de rutas de conducción. Requiere Internet. |
+| SQLite | Persistencia local de casos, documentos, mensajes y acciones confirmadas. |
+
+Sin una clave válida de Gemini, la aplicación puede funcionar en modo DEMO con reglas locales. La consulta de mapas y rutas continúa dependiendo de Internet.
+
+## Estructura del proyecto
 
 ```text
 Nexo-IA-main/
-├── README.md                 resumen principal del proyecto
-├── .env.example              plantilla de configuración sin claves
-├── backend/                  API, agentes, RAG, mapas y pruebas
-├── frontend/                 interfaz React
-├── documentos/               guía turística local
-└── docs/                     instrucciones y documentos de apoyo
-    ├── INSTRUCCIONES_EJECUCION_LOCAL.md
-    ├── EXPLICACION_ESTRUCTURA_Y_PDF.md
-    └── SUSTENTACION.md
+├── backend/
+│   ├── main.py          API y endpoints
+│   ├── agentes.py       Orquestación y agentes
+│   ├── inteligencia.py  Gemini y recuperación RAG
+│   ├── herramientas.py  Nominatim, búsqueda de lugares y OSRM
+│   ├── almacen.py       Persistencia SQLite
+│   ├── models.py        Modelos y validación de datos
+│   └── tests/           Pruebas del backend
+├── frontend/
+│   └── src/
+│       ├── App.jsx      Ensamble de vistas y estado general
+│       ├── services/api.js  Comunicación con FastAPI
+│       └── components/  Formulario, resultado, historial y navegación
+├── documentos/
+│   └── conectividad.txt Guía local de consulta
+├── .env.example         Plantilla sin claves privadas
+└── README.md
 ```
 
-Las [instrucciones para usarlo en este computador](docs/INSTRUCCIONES_EJECUCION_LOCAL.md) y el [guion de sustentación](docs/SUSTENTACION.md) están agrupados en `docs/` para mantener la raíz del código más despejada.
+## Requisitos
 
-## Instalación y ejecución
+- Python 3.10 o superior.
+- Node.js y npm.
+- Internet para Gemini, Nominatim y OSRM.
+- Una clave de Gemini para el modo IA; sin ella se puede usar el modo DEMO.
 
-La copia organizada para la materia debe instalar sus dependencias una vez porque está en una carpeta distinta. Sigue las [instrucciones de ejecución local](docs/INSTRUCCIONES_EJECUCION_LOCAL.md). Se necesita Internet para Gemini y los mapas.
+## Instalación y ejecución en Windows
 
-Resumen: en una terminal inicia el backend desde `backend` con `uvicorn main:app --reload --port 8000`; en otra, desde `frontend`, ejecuta `npm ci` y `npm run dev`. Luego abre `http://localhost:5173`.
+Abre una terminal de PowerShell en la carpeta del proyecto. La primera vez, crea el entorno e instala las dependencias del backend:
 
-## Pruebas realizadas
+```powershell
+cd backend
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item ..\.env.example .env
+notepad .env
+```
 
-- Ocho pruebas del backend: entrada incompleta, contradicción, solicitud fuera del caso, itinerario válido, servicio geográfico fallido, guardado confirmado, indexación/recuperación de guía y recuperación de historial/chat.
-- `npm run build`: correcto.
-- `npm run lint`: correcto.
+En `backend/.env`, agrega tu clave después de `GEMINI_API_KEY=`. Reemplaza también `tu-correo` en `NOMINATIM_USER_AGENT` por un correo de contacto. Guarda el archivo y no compartas ni publiques sus valores.
 
-Para repetirlas con las dependencias instaladas: desde `backend`, ejecuta `.\.venv\Scripts\python.exe -m unittest discover -s tests -v`; desde `frontend`, ejecuta `npm run build` y `npm run lint`.
+Inicia el backend en esa terminal y déjala abierta:
 
-Las pruebas unitarias simulan los mapas; para una demostración en vivo se necesita Internet. Para ver el paso a paso de la sustentación, consulta [SUSTENTACION.md](docs/SUSTENTACION.md).
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn main:app --reload --port 8000
+```
 
-## Archivos de configuración
+Abre **otra terminal** desde la raíz del proyecto e inicia la interfaz:
 
-El archivo `.env.example` incluye los nombres de las variables necesarias y no contiene claves reales. Crea `backend/.env` en cada computador y añade allí tu propia clave; no publiques `.env` en GitHub.
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
 
+Abre en el navegador la dirección que muestre Vite, normalmente `http://127.0.0.1:5173`.
+
+Las dependencias solo se instalan la primera vez para esta copia del proyecto. Para iniciar la aplicación después, abre dos terminales: en `backend`, ejecuta Uvicorn; en `frontend`, ejecuta `npm run dev`.
+
+## Seguridad y privacidad
+
+- La clave de Gemini debe permanecer en `backend/.env`; no la incluyas en capturas, commits ni mensajes.
+- El archivo `.gitignore` excluye `.env`, entornos virtuales, `node_modules`, bases SQLite y archivos de compilación.
+- No cargues información personal o confidencial en la descripción ni en las guías.
+- La ubicación precisa se captura solo si la persona concede permiso al navegador.
+- La imagen adjunta puede enviarse a Gemini cuando está configurado el modo IA.
+
+## Pruebas y comandos útiles
+
+Desde `backend`, ejecuta las pruebas con:
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+Desde `frontend`, revisa compilación y estilo con:
+
+```powershell
+npm run build
+npm run lint
+```
+
+## Fuentes y atribución
+
+La búsqueda de lugares utiliza OpenStreetMap/Nominatim y el cálculo de rutas utiliza OSRM. Los datos externos pueden estar incompletos o variar. Consulta la [atribución de OpenStreetMap](https://www.openstreetmap.org/copyright).
