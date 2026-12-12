@@ -1,0 +1,18 @@
+# Guía turística de referencia de Nexo
+
+Este archivo es una fuente local de orientación general que el sistema divide en fragmentos y consulta con recuperación léxica (RAG).
+
+## Criterios para construir itinerarios
+- Considerar el destino, los intereses que escribe el viajero, el presupuesto máximo y el tiempo disponible.
+- Consultar un servicio geográfico para obtener nombres y coordenadas de lugares, y un servicio de rutas para calcular distancia y duración del recorrido.
+- Tratar la duración de visita como una estimación del prototipo, nunca como horario oficial.
+- No inventar tarifas, horarios, disponibilidad, condiciones de acceso ni información de seguridad.
+- Si las fuentes no incluyen una tarifa, indicar “por verificar” y recomendar consultar el sitio oficial del lugar.
+- Presentar el presupuesto como límite declarado por la persona; no afirmar que el plan cabe en él si no se cuenta con precios de entrada y transporte.
+- Identificar si la información procede de una guía cargada por el usuario, de OpenStreetMap/Nominatim o de OSRM.
+
+## Intereses de ejemplo
+Cultura, historia, arte, naturaleza, gastronomía, arquitectura, actividades al aire libre y recorridos urbanos.
+
+## Uso responsable de geolocalización
+Las consultas geográficas se ejecutan al enviar el formulario, no como autocompletado. El prototipo limita y almacena en caché las búsquedas de Nominatim, identifica la aplicación y muestra atribución OpenStreetMap. El texto libre, la imagen y otros datos personales no se envían a Nominatim. La ubicación exacta del navegador solo se consulta si el usuario activa esa opción, y se usa para el cálculo de recorrido.
