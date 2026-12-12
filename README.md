@@ -52,6 +52,10 @@ El frontend envía el formulario a la API mediante `frontend/src/services/api.js
 
 Sin una clave válida de Gemini, la aplicación puede funcionar en modo DEMO con reglas locales. La consulta de mapas y rutas continúa dependiendo de Internet.
 
+### Elección del modelo
+
+El modelo se configura con la variable `GEMINI_MODEL` y la conexión con `GEMINI_API_KEY`. Gemini se integra para interpretar texto y, cuando la persona adjunta una imagen, recibir texto e imagen en la misma solicitud. La API le pide una respuesta estructurada con el esquema JSON del proyecto. Se eligió una variante Flash buscando una respuesta ágil y un costo adecuado para un prototipo académico. La disponibilidad, cuota, latencia y tarifa efectiva dependen del modelo y de la cuenta; deben verificarse antes de una demostración o despliegue. La clave nunca debe guardarse en el repositorio.
+
 ## Estructura del proyecto
 
 ```text
@@ -123,6 +127,8 @@ Las dependencias solo se instalan la primera vez para esta copia del proyecto. P
 - La imagen adjunta puede enviarse a Gemini cuando está configurado el modo IA.
 
 ## Pruebas y comandos útiles
+
+**Resultados de la última verificación:** 8 de 8 pruebas unitarias del backend pasaron; la compilación de producción con Vite terminó correctamente; y ESLint terminó sin errores. Las pruebas automatizadas simulan los servicios geográficos, por lo que no demuestran que Nominatim u OSRM estén disponibles en todo momento.
 
 Desde `backend`, ejecuta las pruebas con:
 
